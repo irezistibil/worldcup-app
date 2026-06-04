@@ -48,7 +48,8 @@ def calculate_points(stage, p_s1, p_s2, r_s1, r_s2, p_ot_winner=None, r_ot_winne
 # 2. الاتصال بقاعدة البيانات
 conn = st.connection("gsheets", type=GSheetsConnection)
 
-friends = ["أحمد", "محمد", "عمر", "علي", "حسن", "خالد", "يوسف"]
+# أسماء الشباب الـ 8 الجدد بالظبط
+friends = ["Tony", "Abdalla", "Ghassan", "Hany", "Jamil", "Dany", "Jebran", "Ghayth"]
 stages = ["الدور الأول (المجموعات)", "دور الـ 32", "دور الـ 16", "ربع النهائي", "نصف النهائي", "النهائي"]
 
 tab1, tab2 = st.tabs(["📝 تسجيل التوقعات", "📊 لوحة التحكم وجدول الترتيب"])
@@ -103,11 +104,13 @@ with tab2:
             scores = {f: 0 for f in friends}
             
             for index, row in df.iterrows():
-                pts = calculate_points(
-                    row["الدور"], row["توقع_أهداف_1"], row["توقع_أهداف_2"],
-                    r_s1, r_s2, row["متأهل_التمديد"], r_ot_winner
-                )
-                scores[row["الاسم"]] += pts
+                # التحقق إذا كان الاسم موجود في القائمة الحالية لحساب نقاطه
+                if row["الاسم"] in scores:
+                    pts = calculate_points(
+                        row["الدور"], row["توقع_أهداف_1"], row["توقع_أهداف_2"],
+                        r_s1, r_s2, row["متأهل_التمديد"], r_ot_winner
+                    )
+                    scores[row["الاسم"]] += pts
                 
             leaderboard = pd.DataFrame(list(scores.items()), columns=["الاسم", "إجمالي النقاط"])
             leaderboard = leaderboard.sort_values(by="إجمالي النقاط", ascending=False).reset_index(drop=True)
